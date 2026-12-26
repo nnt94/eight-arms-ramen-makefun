@@ -183,9 +183,9 @@ function steam(cx: number, cy: number, h: number, sway: number, a = 0.5): void {
   const pts = bez(
     [cx, cy], [cx + sway, cy - h * 0.35], [cx - sway, cy - h * 0.7], [cx + sway * 0.6, cy - h], 36,
   );
-  stroke(pts, 30, 12, hex("#fff6e8"), a * 0.16);
-  stroke(pts, 16, 6, hex("#fff6e8"), a * 0.26);
-  stroke(pts, 7, 3, hex("#ffffff"), a * 0.32);
+  stroke(pts, 28, 11, hex("#fff6e8"), a * 0.13);
+  stroke(pts, 14, 5, hex("#fff6e8"), a * 0.21);
+  stroke(pts, 6, 2.6, hex("#ffffff"), a * 0.26);
 }
 
 // ---------- background: warm kitchen ----------
@@ -250,6 +250,18 @@ function lantern(cx: number, cy: number, r: number): void {
 lantern(150, 128, 52);
 lantern(512, 108, 58);
 lantern(874, 128, 52);
+
+// wooden menu plaques with a bowl mark (no text) + warm halo behind chef
+for (const px of [322, 702]) {
+  line(px, 44, px, 84, 4, INK);
+  poly([[px - 44, 84], [px + 44, 84], [px + 44, 158], [px - 44, 158]], INK);
+  poly([[px - 39, 89], [px + 39, 89], [px + 39, 153], [px - 39, 153]], hex("#7a4a24"));
+  stroke(arcPts(px, 112, 22, 14, 0.12 * Math.PI, 0.88 * Math.PI), 6, 6, CREAM);
+  line(px - 24, 110, px + 24, 110, 6, CREAM);
+  steam(px - 8, 100, 16, 4, 0.9);
+  steam(px + 10, 100, 20, -4, 0.9);
+}
+glow(512, 480, 430, LANTERN, 0.15);
 
 // ---------- counter ----------
 rect(0, 800, W, 224, WOOD);
@@ -369,9 +381,9 @@ arm([372, 645], [318, 700], [340, 742], [372, 766]);
 // apron after the body, below, so this arm stays readable)
 arm([402, 725], [428, 678], [482, 688], [512, 714]);
 // R1: chopsticks raising noodles from the right bowl (arcs above the kettle)
-arm([650, 445], [738, 398], [802, 478], [812, 578]);
+arm([650, 445], [740, 392], [806, 452], [814, 544]);
 // R2: serving a bowl across the counter
-arm([658, 545], [750, 492], [814, 480], [856, 494]);
+arm([658, 545], [752, 492], [824, 480], [868, 492]);
 // R3: pouring broth from the kettle
 arm([652, 645], [706, 630], [722, 610], [730, 592]);
 // R4: fanning the steam with a round fan (dips behind the counter bowls)
@@ -423,9 +435,10 @@ arm([622, 725], [702, 762], [804, 758], [876, 688]);
 function drawKnife(): void {
   stroke(arcPts(384, 796, 58, 40, Math.PI * 1.15, Math.PI * 1.62), 5, 5, CREAM, 0.75);
   stroke(arcPts(384, 796, 76, 54, Math.PI * 1.2, Math.PI * 1.58), 4, 4, CREAM, 0.5);
-  line(372, 766, 388, 790, 13, WOOD_D); // handle
-  poly([[388, 782], [444, 812], [438, 824], [382, 800]], INK);
-  poly([[390, 786], [438, 811], [434, 818], [386, 798]], hex("#d7e0ea"));
+  line(372, 766, 390, 792, 15, INK); // handle
+  line(372, 766, 390, 792, 10, WOOD_D);
+  poly([[390, 780], [456, 814], [448, 828], [382, 802]], INK);
+  poly([[392, 785], [448, 813], [444, 822], [386, 800]], hex("#d7e0ea"));
 }
 
 // L4 garnish pinch: falling green bits over centre bowl
@@ -442,29 +455,29 @@ function garnishPinch(): void {
 // R1 chopsticks + lifted noodle bundle from right bowl
 // (called after the fan so the sticks stay in front)
 function drawChopsticks(): void {
-  line(812, 578, 830, 742, 10, INK);
-  line(812, 578, 830, 742, 6, WOOD_D);
-  line(796, 590, 802, 746, 10, INK);
-  line(796, 590, 802, 746, 6, hex("#6e4520"));
-  circle(812, 578, 17, INK); circle(812, 578, 14, CORAL_L); // gripping tip
+  line(814, 544, 832, 742, 10, INK);
+  line(814, 544, 832, 742, 6, WOOD_D);
+  line(798, 556, 804, 746, 10, INK);
+  line(798, 556, 804, 746, 6, hex("#6e4520"));
+  circle(814, 544, 17, INK); circle(814, 544, 14, CORAL_L); // gripping tip
   for (let i = 0; i < 11; i++) {
     const nx = 782 + i * 4.6;
     const pts: [number, number][] = [];
     for (let k = 0; k <= 16; k++) {
       const t = k / 16;
-      pts.push([nx + Math.sin(t * 8 + i * 1.3) * 4, 632 + t * 142]);
+      pts.push([nx + Math.sin(t * 8 + i * 1.3) * 4, 612 + t * 162]);
     }
     stroke(pts, 4.4, 4.4, NOODLE);
   }
-  ellipse(805, 628, 34, 15, NOODLE);
+  ellipse(805, 608, 34, 15, NOODLE);
   for (let i = 0; i < 4; i++)
-    stroke(arcPts(782 + i * 16, 624, 10, 6, Math.PI, Math.PI * 2), 4.2, 4.2, hex("#ffe9a8"));
+    stroke(arcPts(782 + i * 16, 604, 10, 6, Math.PI, Math.PI * 2), 4.2, 4.2, hex("#ffe9a8"));
   steam(752, 776, 70, -12, 0.45);
 }
 
 // R2 served bowl mid-air
-bowl(888, 478, 148, hex("#7d9b4a"));
-stroke(arcPts(888, 532, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.55); // motion swoosh
+bowl(900, 478, 140, hex("#7d9b4a"));
+stroke(arcPts(900, 530, 82, 28, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.55); // motion swoosh
 
 // R3 kettle pouring broth into the red bowl
 (function kettle(): void {
@@ -523,7 +536,7 @@ drawChopsticks();
   ellipse(cx - 66, 442, 82, 108, CORAL_L, 0.6);
   ellipse(cx + 104, 530, 44, 150, CORAL_D, 0.45);
   // head spots
-  for (const [sx, sy, sr] of [[420, 330, 13], [452, 300, 9], [610, 322, 11], [640, 368, 8], [398, 392, 8]] as [number, number, number][])
+  for (const [sx, sy, sr] of [[392, 420, 9], [632, 420, 9], [376, 478, 7], [648, 478, 7]] as [number, number, number][])
     circle(sx, sy, sr, CORAL_D, 0.55);
   // apron
   poly([[cx - 102, 612], [cx + 102, 612], [cx + 120, 812], [cx - 120, 812]], INK);
@@ -557,11 +570,18 @@ drawChopsticks();
   // angled brows
   stroke(bez([cx - 108, 398], [cx - 78, 384], [cx - 52, 392], [cx - 34, 408], 16), 13, 10, INK);
   stroke(bez([cx + 108, 398], [cx + 78, 384], [cx + 52, 392], [cx + 34, 408], 16), 13, 10, INK);
-  // small open grin with tongue, calling the next order
-  ellipse(cx, 528, 39, 24, INK);
-  ellipse(cx, 526, 34, 19, hex("#7a2d1a"));
-  ellipse(cx, 537, 20, 9, hex("#ef7d9b"));
-  rect(cx - 21, 509, 42, 8, hex("#ffffff"));
+  // wide determined grin, calling the next order
+  const grin: [number, number][] = [[cx - 42, 514]];
+  for (let i = 0; i <= 20; i++) {
+    const a = (i / 20) * Math.PI;
+    grin.push([cx - 42 + (i / 20) * 84, 514 + Math.sin(a) * 34]);
+  }
+  grin.push([cx + 42, 514]);
+  poly(grin.map(([x, y]): [number, number] => [cx + (x - cx) * 1.12, 514 + (y - 514) * 1.18]), INK);
+  poly(grin, hex("#7a2d1a"));
+  ellipse(cx, 540, 21, 9, hex("#ef7d9b"));
+  rect(cx - 34, 514, 68, 10, hex("#ffffff"));
+  line(cx - 42, 514, cx + 42, 514, 5, INK);
   // sweat drops flying (the humour of the rush)
   for (const [dx, dy, dr] of [[cx - 198, 428, 13], [cx + 202, 498, 12], [cx - 186, 502, 10]] as [number, number, number][]) {
     poly([[dx, dy - dr * 1.7], [dx + dr, dy + dr * 0.6], [dx - dr, dy + dr * 0.6]], INK);
@@ -663,8 +683,10 @@ garnishPinch();
   circle(cx - 72, cy + 6, 13, INK); circle(cx - 72, cy + 6, 9, hex("#f2c49b"));
   circle(cx + 72, cy + 6, 13, INK); circle(cx + 72, cy + 6, 9, hex("#f2c49b"));
 })();
-// their bowls on the counter in front of them
+// their bowls, just served across the counter (swoosh = still moving)
+stroke(arcPts(252, 926, 76, 24, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.5);
 bowl(252, 878, 126, hex("#7d9b4a"));
+stroke(arcPts(762, 930, 72, 22, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.5);
 bowl(762, 884, 120, NAVY);
 
 // sparkle in the warm air
