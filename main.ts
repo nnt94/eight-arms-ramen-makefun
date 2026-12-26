@@ -183,9 +183,9 @@ function steam(cx: number, cy: number, h: number, sway: number, a = 0.5): void {
   const pts = bez(
     [cx, cy], [cx + sway, cy - h * 0.35], [cx - sway, cy - h * 0.7], [cx + sway * 0.6, cy - h], 36,
   );
-  stroke(pts, 30, 12, hex("#fff6e8"), a * 0.22);
-  stroke(pts, 16, 6, hex("#fff6e8"), a * 0.34);
-  stroke(pts, 7, 3, hex("#ffffff"), a * 0.4);
+  stroke(pts, 30, 12, hex("#fff6e8"), a * 0.16);
+  stroke(pts, 16, 6, hex("#fff6e8"), a * 0.26);
+  stroke(pts, 7, 3, hex("#ffffff"), a * 0.32);
 }
 
 // ---------- background: warm kitchen ----------
@@ -244,9 +244,8 @@ function lantern(cx: number, cy: number, r: number): void {
     stroke(arcPts(cx, cy + f * r, r * 0.82 * Math.sqrt(1 - f * f), 7, 0, Math.PI), 3, 3, hex("#d9822b"), 0.8);
   rect(cx - 14, cy - r - 8, 28, 12, WOOD_D);
   rect(cx - 14, cy + r - 4, 28, 12, WOOD_D);
-  // plain red disc mark on the lantern (no text, no face-like mark)
-  circle(cx, cy, 13, RED, 0.9);
-  circle(cx, cy, 8, LANTERN_L, 0.9);
+  // plain red ring mark on the lantern (no text, no face-like mark)
+  stroke(arcPts(cx, cy, 12, 12, 0, Math.PI * 2), 5, 5, RED, 0.9);
 }
 lantern(150, 128, 52);
 lantern(512, 108, 58);
@@ -336,22 +335,8 @@ function bowl(cx: number, cy: number, w: number, cBody: RGB, withSteam = true): 
     circle(cx - w * 0.12 + rnd() * w * 0.24, cy - 12 + rnd() * 12, 3.2, GREEN);
 }
 
-// bowls waiting on the counter (rims above the counter line so the
-// whole bowl reads; garnish bowl centre, broth bowl, chopstick bowl)
-bowl(520, 788, 142, INDIGO);
-bowl(665, 792, 132, RED);
-bowl(805, 788, 150, INDIGO);
-
-// chopping board with scallions (centre-left on counter)
-poly([[292, 778], [448, 778], [438, 820], [302, 820]], INK);
-poly([[298, 782], [442, 782], [434, 816], [308, 816]], hex("#d9b078"));
-for (let i = 0; i < 26; i++) {
-  const gx = 326 + rnd() * 92, gy = 790 + rnd() * 18;
-  circle(gx, gy, 4.6, GREEN); circle(gx, gy, 2.2, hex("#bfe3a8"));
-}
-// scallion stalks waiting to be chopped
-for (let i = 0; i < 4; i++)
-  stroke(bez([316, 772 + i * 5], [354, 764 + i * 5], [392, 768 + i * 5], [422, 760 + i * 6], 16), 6, 4, GREEN_D);
+// (the counter row of bowls + chopping board is drawn later, in the
+// foreground over the apron base — see after the octopus)
 
 // ---------- the eight arms (drawn before the body so roots tuck in) ----------
 function arm(
@@ -383,14 +368,14 @@ arm([372, 645], [318, 700], [340, 742], [372, 766]);
 // L4: sprinkling garnish over the centre bowl (redrawn over the
 // apron after the body, below, so this arm stays readable)
 arm([402, 725], [428, 678], [482, 688], [512, 714]);
-// R1: chopsticks raising noodles from the right bowl
-arm([644, 460], [728, 412], [788, 508], [798, 596]);
+// R1: chopsticks raising noodles from the right bowl (arcs above the kettle)
+arm([650, 445], [738, 398], [802, 478], [812, 578]);
 // R2: serving a bowl across the counter
-arm([658, 555], [748, 508], [812, 500], [856, 516]);
+arm([658, 545], [750, 492], [814, 480], [856, 494]);
 // R3: pouring broth from the kettle
 arm([652, 645], [706, 630], [722, 610], [730, 592]);
-// R4: fanning the steam with a round fan
-arm([622, 725], [716, 724], [812, 706], [876, 688]);
+// R4: fanning the steam with a round fan (dips behind the counter bowls)
+arm([622, 725], [702, 762], [804, 758], [876, 688]);
 
 // ----- props at the arm tips -----
 // L1 strainer basket + dangling noodles into the pot
@@ -435,13 +420,13 @@ arm([622, 725], [716, 724], [812, 706], [876, 688]);
 })();
 
 // L3 knife mid-chop + motion arcs
-(function knife(): void {
+function drawKnife(): void {
   stroke(arcPts(384, 796, 58, 40, Math.PI * 1.15, Math.PI * 1.62), 5, 5, CREAM, 0.75);
   stroke(arcPts(384, 796, 76, 54, Math.PI * 1.2, Math.PI * 1.58), 4, 4, CREAM, 0.5);
   line(372, 766, 388, 790, 13, WOOD_D); // handle
   poly([[388, 782], [444, 812], [438, 824], [382, 800]], INK);
   poly([[390, 786], [438, 811], [434, 818], [386, 798]], hex("#d7e0ea"));
-})();
+}
 
 // L4 garnish pinch: falling green bits over centre bowl
 // (drawn again over the apron after the body — see below)
@@ -455,11 +440,13 @@ function garnishPinch(): void {
 }
 
 // R1 chopsticks + lifted noodle bundle from right bowl
-(function chopsticks(): void {
-  line(798, 596, 826, 742, 8, INK);
-  line(798, 596, 826, 742, 5, WOOD_D);
-  line(786, 604, 800, 746, 8, INK);
-  line(786, 604, 800, 746, 5, hex("#6e4520"));
+// (called after the fan so the sticks stay in front)
+function drawChopsticks(): void {
+  line(812, 578, 830, 742, 10, INK);
+  line(812, 578, 830, 742, 6, WOOD_D);
+  line(796, 590, 802, 746, 10, INK);
+  line(796, 590, 802, 746, 6, hex("#6e4520"));
+  circle(812, 578, 17, INK); circle(812, 578, 14, CORAL_L); // gripping tip
   for (let i = 0; i < 11; i++) {
     const nx = 782 + i * 4.6;
     const pts: [number, number][] = [];
@@ -473,11 +460,11 @@ function garnishPinch(): void {
   for (let i = 0; i < 4; i++)
     stroke(arcPts(782 + i * 16, 624, 10, 6, Math.PI, Math.PI * 2), 4.2, 4.2, hex("#ffe9a8"));
   steam(752, 776, 70, -12, 0.45);
-})();
+}
 
 // R2 served bowl mid-air
-bowl(888, 500, 148, hex("#7d9b4a"));
-stroke(arcPts(888, 554, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.55); // motion swoosh
+bowl(888, 478, 148, hex("#7d9b4a"));
+stroke(arcPts(888, 532, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.55); // motion swoosh
 
 // R3 kettle pouring broth into the red bowl
 (function kettle(): void {
@@ -497,6 +484,7 @@ stroke(arcPts(888, 554, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.
   // handle + lid knob (arm tip grips the handle)
   stroke(arcPts(cx + 6, cy - 38, 40, 30, Math.PI * 1.05, Math.PI * 1.95), 10, 10, INK);
   circle(cx, cy - 52, 11, INK); circle(cx, cy - 54, 8, RED);
+  circle(cx - 34, cy + 44, 16, INK); circle(cx - 34, cy + 44, 13, CORAL_L); // gripping tip
   steam(cx + 44, cy - 60, 66, 12, 0.5);
 })();
 
@@ -506,11 +494,15 @@ stroke(arcPts(888, 554, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.
   stroke(arcPts(876, 688, 108, 108, -0.46, 0.42), 4, 4, CREAM, 0.38);
   line(876, 688, 896, 646, 11, WOOD_D);
   circle(908, 616, 50, INK);
-  circle(908, 616, 45, CREAM);
-  circle(908, 616, 29, RED, 0.92);
-  circle(908, 616, 15, CREAM, 0.95);
-  circle(908, 616, 8, RED, 0.95);
+  circle(908, 616, 45, INDIGO);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 + 0.4;
+    circle(908 + Math.cos(a) * 31, 616 + Math.sin(a) * 31, 6, CREAM, 0.95);
+  }
+  circle(908, 616, 14, RED, 0.95);
+  circle(908, 616, 7, CREAM, 0.95);
 })();
+drawChopsticks();
 
 // ---------- octopus body + head ----------
 (function octopus(): void {
@@ -528,8 +520,8 @@ stroke(arcPts(888, 554, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.
   poly(body.map(([x, y]): [number, number] => [cx + (x - cx) * 1.035, 520 + (y - 520) * 1.03]), INK);
   poly(body, CORAL);
   // warm light side + shade side
-  ellipse(cx - 70, 400, 96, 148, CORAL_L, 0.65);
-  ellipse(cx + 112, 520, 54, 168, CORAL_D, 0.5);
+  ellipse(cx - 66, 442, 82, 108, CORAL_L, 0.6);
+  ellipse(cx + 104, 530, 44, 150, CORAL_D, 0.45);
   // head spots
   for (const [sx, sy, sr] of [[420, 330, 13], [452, 300, 9], [610, 322, 11], [640, 368, 8], [398, 392, 8]] as [number, number, number][])
     circle(sx, sy, sr, CORAL_D, 0.55);
@@ -566,10 +558,10 @@ stroke(arcPts(888, 554, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.
   stroke(bez([cx - 108, 398], [cx - 78, 384], [cx - 52, 392], [cx - 34, 408], 16), 13, 10, INK);
   stroke(bez([cx + 108, 398], [cx + 78, 384], [cx + 52, 392], [cx + 34, 408], 16), 13, 10, INK);
   // small open grin with tongue, calling the next order
-  ellipse(cx, 528, 34, 26, INK);
-  ellipse(cx, 526, 29, 21, hex("#7a2d1a"));
-  ellipse(cx, 539, 18, 9, hex("#ef7d9b"));
-  rect(cx - 17, 508, 34, 8, hex("#ffffff"));
+  ellipse(cx, 528, 39, 24, INK);
+  ellipse(cx, 526, 34, 19, hex("#7a2d1a"));
+  ellipse(cx, 537, 20, 9, hex("#ef7d9b"));
+  rect(cx - 21, 509, 42, 8, hex("#ffffff"));
   // sweat drops flying (the humour of the rush)
   for (const [dx, dy, dr] of [[cx - 198, 428, 13], [cx + 202, 498, 12], [cx - 186, 502, 10]] as [number, number, number][]) {
     poly([[dx, dy - dr * 1.7], [dx + dr, dy + dr * 0.6], [dx - dr, dy + dr * 0.6]], INK);
@@ -612,6 +604,22 @@ stroke(arcPts(888, 554, 86, 30, 0.15 * Math.PI, 0.85 * Math.PI), 5, 5, CREAM, 0.
 // L4 arm redrawn over the apron so the garnish pinch reads clearly
 // (its first pass tucked the root behind the body)
 arm([402, 725], [428, 678], [482, 688], [512, 714], 50, 25);
+
+// ---------- counter row in the foreground ----------
+// chopping board with scallions (centre-left)
+poly([[292, 778], [448, 778], [438, 820], [302, 820]], INK);
+poly([[298, 782], [442, 782], [434, 816], [308, 816]], hex("#d9b078"));
+for (let i = 0; i < 26; i++) {
+  const gx = 326 + rnd() * 92, gy = 790 + rnd() * 18;
+  circle(gx, gy, 4.6, GREEN); circle(gx, gy, 2.2, hex("#bfe3a8"));
+}
+for (let i = 0; i < 4; i++)
+  stroke(bez([316, 772 + i * 5], [354, 764 + i * 5], [392, 768 + i * 5], [422, 760 + i * 6], 16), 6, 4, GREEN_D);
+drawKnife();
+// bowls on the counter: garnish bowl centre, broth bowl, chopstick bowl
+bowl(520, 788, 142, INDIGO);
+bowl(665, 792, 132, RED);
+bowl(805, 788, 150, INDIGO);
 garnishPinch();
 
 // ---------- customers at the counter (foreground corners) ----------
